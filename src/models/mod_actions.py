@@ -89,11 +89,11 @@ class ModActions:
 
         Returns
         -------
-        dict[str, bool]
+        ModerationSettings
             The guild's moderation settings.
         """
         records = await self._client.db_cache.get(table="mod_config", guild_id=hikari.Snowflake(guild))
-        if records:
+        if records and records[0].get("flags") is not None:
             return ModerationSettings(flags=ModerationFlags(records[0].get("flags")))
 
         return ModerationSettings()
