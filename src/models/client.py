@@ -7,7 +7,6 @@ from contextlib import suppress
 import aiohttp
 import arc
 import hikari
-import kosu
 import miru
 import toolbox
 
@@ -75,7 +74,6 @@ class SnedClient(arc.GatewayClientBase[hikari.GatewayBot]):
         self._db_backup_loop = arc.utils.IntervalLoop(self.backup_db, seconds=3600 * 24)
         self.skip_db_backup = True  # Set to False to backup DB on bot startup too
         self._user_id: hikari.Snowflake | None = None
-        self._perspective: kosu.Client | None = None
         self._scheduler = scheduler.Scheduler(self)
         self._userlogger = UserLogger(self)
         self._audit_log_cache: AuditLogCache = AuditLogCache(self)
@@ -122,15 +120,6 @@ class SnedClient(arc.GatewayClientBase[hikari.GatewayBot]):
     def userlogger(self) -> UserLogger:
         """The userlogger instance of the bot."""
         return self._userlogger
-
-    @property
-    def perspective(self) -> kosu.Client:
-        """The perspective client of the bot."""
-        if self._perspective is None:
-            raise hikari.ComponentStateConflictError(
-                "The bot is not initialized or no perspective API key was found in the environment."
-            )
-        return self._perspective
 
     @property
     def config(self) -> Config:
@@ -193,9 +182,6 @@ class SnedClient(arc.GatewayClientBase[hikari.GatewayBot]):
         await self.db_cache.start()
         self.scheduler.start()
         await self._audit_log_cache.start()
-
-        if perspective_api_key := os.getenv("PERSPECTIVE_API_KEY"):
-            self._perspective = kosu.Client(perspective_api_key, do_not_store=True)
 
         # Load all extensions
         self.load_extensions_from(os.path.join(self.base_dir, "src", "extensions"))

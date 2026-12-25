@@ -1,5 +1,4 @@
 services:
-
   sned-db:
     image: postgres:14
     restart: always
@@ -28,7 +27,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-sned}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
-      PERSPECTIVE_API_KEY: ${PERSPECTIVE_API_KEY:?err}
       DICTIONARYAPI_API_KEY: ${DICTIONARYAPI_API_KEY:?err}
     depends_on:
       - sned-db

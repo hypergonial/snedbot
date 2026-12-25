@@ -16,8 +16,6 @@ Users are directly liable, legal or otherwise, for all content and data entered 
 
 By using Sned, the user also agrees to the Discord Terms of Service.
 
-By using Sned and enabling the use of the Perspective API, the user also agrees to Perspective API Terms of Service.
-
 ## TERMINATION
 
 We reserve the right to revoke access to Sned at any time if a user attempts to break the above Terms of Service.

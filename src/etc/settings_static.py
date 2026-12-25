@@ -80,14 +80,6 @@ default_automod_policies: dict[str, t.Any] = {
             "d1ck",
         ],
     },
-    "perspective": {
-        "state": "disabled",
-        "temp_dur": 15,
-        "delete": True,
-        "excluded_channels": [],
-        "excluded_roles": [],
-        "persp_bounds": {"TOXICITY": 0.90, "SEVERE_TOXICITY": 0.90, "THREAT": 0.90, "PROFANITY": 0.90, "INSULT": 0.90},
-    },
     "escalate": {
         "state": "disabled",
     },
@@ -140,7 +132,6 @@ notices = {
     "link_spam": "posting links too fast",
     "caps": "using excessive caps in your message",
     "bad_words": "using bad words in your message",
-    "perspective": "using offensive language in your message",
 }
 
 policy_fields = {
@@ -155,7 +146,6 @@ policy_fields = {
     },
     "excluded_channels": {"name": "Excluded Channels:", "value": "{value}", "label": "Excluded Channels"},
     "excluded_roles": {"name": "Excluded Roles:", "value": "{value}", "label": "Excluded Roles"},
-    "persp_bounds": {"name": "Perspective Bounds:", "value": "{value}", "label": "Set Bounds"},
 }
 
 policy_text_inputs = {
@@ -227,36 +217,6 @@ policy_strings = {
 
 Other parameters such as the duration of temporary punishment (if temporary), the deletion of message, excluded roles/channels, etc.. **are inherited from the original policy.**\n""",
     },
-    "perspective": {
-        "name": "Perspective",
-        "description": """Uses advanced machine learning algorithms to detect and filter out potentially toxic messages. Learn more about Perspective [here](https://www.perspectiveapi.com/).
-
-Below you can set the percentages after which action will be taken based on the Perspective action-types. It is recommended to set at least a `0.85` (85%) confidence rate or higher for all values.
-​
-Staff members are encouraged to play around with the percentages with only the `Flag` state selected, to test the sensitiveness of the system. Perspective is not a replacement for human moderators, and should not be treated as such.
-​
-Currently supported languages: **English**, **German**, **Italian**, **Portuguese**, **Russian**""",
-    },
-}
-
-settings_help = {
-    "policies": {
-        "perspective": hikari.Embed(
-            title="Help for: Perspective",
-            color=0x009DFF,
-            description="""[Perspective](https://www.perspectiveapi.com/) is an API that uses machine learning to identify toxic comments.
-​
-**How does it work?**
-After enabling the policy, you can set different bounds for the different attributes (see below), these specify the percentage of confidence above which the bot should take action. If you would like to **disable an attribute**, simply set it to `1.0`, as no the probability will ever hit 100%.
-​
-**Available Attributes:**
-`Toxicity` - A rude, disrespectful, or unreasonable comment that is likely to make people leave a discussion.
-`Severe Toxicity` - A very hateful, aggressive, disrespectful comment or otherwise very likely to make a user leave a discussion or give up on sharing their perspective. This attribute is much less sensitive to more mild forms of toxicity, such as comments that include positive uses of curse words.
-`Insult` - Insulting, inflammatory, or negative comment towards a person or a group of people.
-`Profanity` - Swear words, curse words, or other obscene or profane language.
-`Threat` - Describes an intention to inflict pain, injury, or violence against an individual or group.""",
-        )
-    }
 }
 
 log_event_strings = {

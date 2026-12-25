@@ -6,7 +6,6 @@ import typing as t
 
 import arc
 import hikari
-import kosu
 
 from src.etc import const
 from src.etc.settings_static import notices
@@ -44,7 +43,6 @@ class AutomodActionType(enum.Enum):
     CAPS = "caps"
     BAD_WORDS = "bad_words"
     ESCALATE = "escalate"
-    PERSPECTIVE = "perspective"
 
 
 class AutoModState(enum.Enum):
@@ -510,68 +508,6 @@ async def detect_invites(message: hikari.PartialMessage, policies: dict[str, t.A
     return True
 
 
-async def detect_perspective(message: hikari.PartialMessage, policies: dict[str, t.Any]) -> bool:
-    """Detect toxicity in a message using Perspective.
-
-    Parameters
-    ----------
-    message : hikari.PartialMessage
-        The message to check.
-    policies : dict[str, t.Any]
-        The guild's auto-moderation policies.
-
-    Returns
-    -------
-    bool
-        Whether or not the analysis should proceed to the next check.
-    """
-    if not message.content:
-        return True
-
-    assert message.guild_id and message.member
-
-    if policies["perspective"]["state"] != AutoModState.DISABLED.value:
-        me = plugin.client.cache.get_member(message.guild_id, plugin.client.user_id)
-        assert me is not None
-
-        # This is a pretty expensive check so we'll only do it if we have to
-        if not can_automod_punish(me, message.member):
-            return True
-
-        persp_attribs = [
-            kosu.Attribute(kosu.AttributeName.TOXICITY),
-            kosu.Attribute(kosu.AttributeName.SEVERE_TOXICITY),
-            kosu.Attribute(kosu.AttributeName.PROFANITY),
-            kosu.Attribute(kosu.AttributeName.INSULT),
-            kosu.Attribute(kosu.AttributeName.THREAT),
-        ]
-
-        # Remove custom emojis, mentions, and other Discord-specific formatting
-        analysis_str = DISCORD_FORMATTING_REGEX.sub("", message.content).strip()
-
-        if len(analysis_str) < 3:
-            return True
-
-        try:
-            resp: kosu.AnalysisResponse = await plugin.client.perspective.analyze(message.content, persp_attribs)
-        except kosu.PerspectiveException as e:
-            logger.debug(f"Perspective failed to analyze a message: {e}")
-        else:
-            scores = {score.name.name: score.summary.value for score in resp.attribute_scores}
-
-            for score, value in scores.items():
-                if value > policies["perspective"]["persp_bounds"][score]:
-                    await punish(
-                        message,
-                        policies,
-                        AutomodActionType.PERSPECTIVE,
-                        reason=f"toxic content detected by Perspective ({score.replace('_', ' ').lower()}: {round(value * 100)}%)",
-                        skip_check=True,
-                    )
-                    return False
-    return True
-
-
 @plugin.listen()
 async def scan_messages(event: hikari.GuildMessageCreateEvent | hikari.GuildMessageUpdateEvent) -> None:
     """Scan messages for all possible offences."""
@@ -599,7 +535,6 @@ async def scan_messages(event: hikari.GuildMessageCreateEvent | hikari.GuildMess
                 await detect_bad_words(message, policies),
                 await detect_caps(message, policies),
                 await detect_invites(message, policies),
-                await detect_perspective(message, policies),
             )
         )
     else:
@@ -612,7 +547,6 @@ async def scan_messages(event: hikari.GuildMessageCreateEvent | hikari.GuildMess
                 await detect_caps(message, policies),
                 await detect_invites(message, policies),
                 await detect_link_spam(message, policies),
-                await detect_perspective(message, policies),
             )
         )
 

@@ -23,7 +23,6 @@ class SettingValue:
     roles: t.Sequence[hikari.Role] | hikari.UndefinedType | None = attr.field(default=hikari.UNDEFINED)
     channels: t.Sequence[hikari.InteractionChannel] | hikari.UndefinedType | None = attr.field(default=hikari.UNDEFINED)
     modal_values: t.Mapping[ModalItem, str] | hikari.UndefinedType = attr.field(default=hikari.UNDEFINED)
-    raw_perspective_bounds: t.Mapping[str, str] | hikari.UndefinedType = attr.field(default=hikari.UNDEFINED)
 
     def __bool__(self) -> bool:  # To make it easier to check if a value was set.
         return bool(
@@ -34,7 +33,6 @@ class SettingValue:
             or self.roles is not hikari.UNDEFINED
             or self.channels is not hikari.UNDEFINED
             or self.modal_values is not hikari.UNDEFINED
-            or self.raw_perspective_bounds is not hikari.UNDEFINED
         )
 
 
@@ -108,83 +106,6 @@ class OptionsModal(miru.Modal):
         self.view._input_event.clear()
         self.view._done_event.set()
         self.view._done_event.clear()
-
-
-class PerspectiveBoundsModal(miru.Modal):
-    def __init__(
-        self,
-        view: miru.View,
-        values: dict[str, float],
-        title: str,
-        *,
-        custom_id: str | None = None,
-        timeout: float | None = 300,
-    ) -> None:
-        super().__init__(title, custom_id=custom_id, timeout=timeout)
-        self.add_item(
-            miru.TextInput(
-                label="Toxicity",
-                placeholder="Enter a floating point value...",
-                custom_id="TOXICITY",
-                value=str(values["TOXICITY"]),
-                min_length=3,
-                max_length=7,
-            )
-        )
-        self.add_item(
-            miru.TextInput(
-                label="Severe Toxicity",
-                placeholder="Enter a floating point value...",
-                custom_id="SEVERE_TOXICITY",
-                value=str(values["SEVERE_TOXICITY"]),
-                min_length=3,
-                max_length=7,
-            )
-        )
-        self.add_item(
-            miru.TextInput(
-                label="Threat",
-                placeholder="Enter a floating point value...",
-                custom_id="THREAT",
-                value=str(values["THREAT"]),
-                min_length=3,
-                max_length=7,
-            )
-        )
-        self.add_item(
-            miru.TextInput(
-                label="Profanity",
-                placeholder="Enter a floating point value...",
-                custom_id="PROFANITY",
-                value=str(values["PROFANITY"]),
-                min_length=3,
-                max_length=7,
-            )
-        )
-        self.add_item(
-            miru.TextInput(
-                label="Insult",
-                placeholder="Enter a floating point value...",
-                custom_id="INSULT",
-                value=str(values["INSULT"]),
-                min_length=3,
-                max_length=7,
-            )
-        )
-        self.view = view
-
-    async def callback(self, context: miru.ModalContext) -> None:
-        self.view._last_context = context  # type: ignore
-        self.view.value = SettingValue(  # type: ignore
-            raw_perspective_bounds={item.custom_id: value for item, value in context.values.items()}
-        )
-        self.view._input_event.set()
-        self.view._input_event.clear()
-
-    async def on_timeout(self) -> None:
-        self.view.value = SettingValue()  # type: ignore
-        self.view._input_event.set()
-        self.view._input_event.clear()
 
 
 class OptionsTextSelect(miru.TextSelect, SettingsItem):

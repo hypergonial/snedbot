@@ -11,7 +11,6 @@
 - AutoMod
 - Report system for users to anonymously report messages to your team
 - Customizable logging to keep moderators accountable
-- Toxicity filtering via [Perspective](https://www.perspectiveapi.com/)
 - Rolebuttons for letting users pick their roles
 - Starboard
 - Tags system

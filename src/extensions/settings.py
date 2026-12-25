@@ -19,7 +19,6 @@ from src.etc.settings_static import (
     policy_states,
     policy_strings,
     policy_text_inputs,
-    settings_help,
 )
 from src.extensions.userlog import LogEvent
 from src.models.client import SnedClient, SnedContext, SnedPlugin
@@ -33,7 +32,6 @@ from src.models.settings import (
     OptionsModal,
     OptionsRoleSelect,
     OptionsTextSelect,
-    PerspectiveBoundsModal,
     QuitButton,
     SettingValue,
 )
@@ -758,9 +756,6 @@ Enabling **ephemeral responses** will show all moderation command responses in a
                     )
                 )
 
-        if settings_help["policies"].get(policy) is not None:
-            buttons.append(OptionButton(label="Help", custom_id="show_help", emoji="❓"))
-
         self.add_buttons(buttons, parent="Auto-Moderation")
         await self.last_context.edit_response(embed=embed, components=self, flags=self.flags)
         await self.wait_for_input()
@@ -782,7 +777,7 @@ Enabling **ephemeral responses** will show all moderation command responses in a
         actions = {
             "show_help": ["show_help"],
             "boolean": ["delete"],
-            "text_input": ["temp_dur", "words_list", "words_list_wildcard", "count", "persp_bounds"],
+            "text_input": ["temp_dur", "words_list", "words_list_wildcard", "count"],
             "select": ["state", "exclude_channels", "exclude_roles"],
         }
 
@@ -830,39 +825,6 @@ Enabling **ephemeral responses** will show all moderation command responses in a
 
         elif action == "boolean":
             policies[policy][opt] = not policies[policy][opt]
-
-        elif opt == "persp_bounds":
-            modal = PerspectiveBoundsModal(self, policy_data["persp_bounds"], title="Changing Perspective Bounds...")
-            assert isinstance(self.last_context, miru.ViewContext)
-            await self.last_context.respond_with_modal(modal)
-
-            # Guard against button interactions failing if the modal is cancelled by the user
-            self.add_buttons([], parent="Auto-Moderation Policies", policy=policy)
-            await self.last_context.edit_response(
-                embed=hikari.Embed(title="Awaiting input...", color=const.EMBED_BLUE), components=self, flags=self.flags
-            )
-
-            await self.wait_for_input()
-
-            if not self.value.raw_perspective_bounds:
-                return
-
-            try:
-                perspective_bounds = {}
-                for key, value in self.value.raw_perspective_bounds.items():
-                    value = float(value.replace(",", "."))
-                    if not (0.1 <= value <= 1.0):
-                        raise ValueError
-                    perspective_bounds[key] = value
-            except ValueError, TypeError:
-                embed = hikari.Embed(
-                    title="❌ Invalid Type",
-                    description="One or more values were not floating-point numbers, or were not between `0.1`-`1.0`!",
-                    color=const.ERROR_COLOR,
-                )
-                return await self.error_screen(embed, parent="Auto-Moderation Policies", policy=policy)
-
-            policies["perspective"]["persp_bounds"] = perspective_bounds
 
         elif action == "text_input":
             assert opt is not None
@@ -974,10 +936,6 @@ Enabling **ephemeral responses** will show all moderation command responses in a
                     return
 
                 policies[policy]["excluded_roles"] = [role.id for role in self.value.roles] if self.value.roles else []
-
-        elif action == "show_help":
-            embed = settings_help["policies"][policy]
-            return await self.error_screen(embed, parent="Auto-Moderation Policies", policy=policy)
 
         await self.arc_client.db.execute(sql, json.dumps(policies), self.last_context.guild_id)
         await self.arc_client.db_cache.refresh(table="mod_config", guild_id=self.last_context.guild_id)
